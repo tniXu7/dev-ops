@@ -12,7 +12,7 @@ jobs:
 
     env:
       REGISTRY: docker.io
-      IMAGE_NAME: your-dockerhub-username/k8s-todo-app
+      IMAGE_NAME: tmixu7/k8s-todo-app
 
     steps:
       - name: Checkout repository
@@ -60,7 +60,5 @@ jobs:
         run: |
           kubectl apply -f k8s/mongo-deployment.yaml
           # Обновляем образ приложения в манифесте и применяем
-          sed -i 's|your-dockerhub-username/k8s-todo-app:latest|'"$REGISTRY/$IMAGE_NAME:${{ github.sha }}"'|g' k8s/app-deployment.yaml
+          sed -i 's|tmixu7/k8s-todo-app:latest|'"$REGISTRY/$IMAGE_NAME:${{ github.sha }}"'|g' k8s/app-deployment.yaml
           kubectl apply -f k8s/app-deployment.yaml
-
-
