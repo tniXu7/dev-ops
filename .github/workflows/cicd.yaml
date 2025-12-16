@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  build-and-push:
     runs-on: ubuntu-latest
 
     env:
@@ -45,20 +45,3 @@ jobs:
         run: |
           docker push $REGISTRY/$IMAGE_NAME:${{ github.sha }}
           docker push $REGISTRY/$IMAGE_NAME:latest
-
-      - name: Set up kubectl
-        uses: azure/setup-kubectl@v4
-        with:
-          version: 'v1.30.0'
-
-      - name: Configure kubeconfig
-        run: |
-          mkdir -p ~/.kube
-          echo "${{ secrets.KUBECONFIG_CONTENT }}" > ~/.kube/config
-
-      - name: Deploy to Kubernetes
-        run: |
-          kubectl apply -f k8s/mongo-deployment.yaml
-          # Обновляем образ приложения в манифесте и применяем
-          sed -i 's|tmixu7/k8s-todo-app:latest|'"$REGISTRY/$IMAGE_NAME:${{ github.sha }}"'|g' k8s/app-deployment.yaml
-          kubectl apply -f k8s/app-deployment.yaml
